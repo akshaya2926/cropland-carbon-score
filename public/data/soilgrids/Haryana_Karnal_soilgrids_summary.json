@@ -1,0 +1,287 @@
+{
+  "state": "Haryana",
+  "district": "Karnal",
+  "country": "India",
+  "source": "ISRIC SoilGrids",
+  "quantile": "Q0.5",
+  "depth_intervals": [
+    "0-5cm",
+    "5-15cm",
+    "15-30cm",
+    "30-60cm",
+    "60-100cm",
+    "100-200cm"
+  ],
+  "properties": {
+    "soc": {
+      "label": "Soil Organic Carbon",
+      "unit": "g/kg",
+      "depths": [
+        {
+          "depth": "0-5cm",
+          "pixel_count": 42605,
+          "mean": 6.8837,
+          "median": 7.0,
+          "minimum": 0.0,
+          "maximum": 15.1
+        },
+        {
+          "depth": "5-15cm",
+          "pixel_count": 42605,
+          "mean": 4.9848,
+          "median": 4.8,
+          "minimum": 0.0,
+          "maximum": 9.8
+        },
+        {
+          "depth": "15-30cm",
+          "pixel_count": 42605,
+          "mean": 3.8311,
+          "median": 4.0,
+          "minimum": 0.0,
+          "maximum": 7.1
+        },
+        {
+          "depth": "30-60cm",
+          "pixel_count": 42605,
+          "mean": 2.4814,
+          "median": 2.5,
+          "minimum": 0.0,
+          "maximum": 4.5
+        },
+        {
+          "depth": "60-100cm",
+          "pixel_count": 42605,
+          "mean": 1.9442,
+          "median": 2.0,
+          "minimum": 0.0,
+          "maximum": 3.3
+        },
+        {
+          "depth": "100-200cm",
+          "pixel_count": 42605,
+          "mean": 1.186,
+          "median": 1.2,
+          "minimum": 0.0,
+          "maximum": 3.3
+        }
+      ]
+    },
+    "bdod": {
+      "label": "Bulk Density",
+      "unit": "g/cm³",
+      "depths": [
+        {
+          "depth": "0-5cm",
+          "pixel_count": 42605,
+          "mean": 1.4459,
+          "median": 1.48,
+          "minimum": 0.0,
+          "maximum": 1.58
+        },
+        {
+          "depth": "5-15cm",
+          "pixel_count": 42605,
+          "mean": 1.4563,
+          "median": 1.49,
+          "minimum": 0.0,
+          "maximum": 1.6
+        },
+        {
+          "depth": "15-30cm",
+          "pixel_count": 42605,
+          "mean": 1.4886,
+          "median": 1.53,
+          "minimum": 0.0,
+          "maximum": 1.6
+        },
+        {
+          "depth": "30-60cm",
+          "pixel_count": 42605,
+          "mean": 1.5031,
+          "median": 1.56,
+          "minimum": 0.0,
+          "maximum": 1.6
+        },
+        {
+          "depth": "60-100cm",
+          "pixel_count": 42605,
+          "mean": 1.5176,
+          "median": 1.56,
+          "minimum": 0.0,
+          "maximum": 1.6
+        },
+        {
+          "depth": "100-200cm",
+          "pixel_count": 42605,
+          "mean": 1.5201,
+          "median": 1.57,
+          "minimum": 0.0,
+          "maximum": 1.6
+        }
+      ]
+    },
+    "phh2o": {
+      "label": "Soil pH",
+      "unit": "pH",
+      "depths": [
+        {
+          "depth": "0-5cm",
+          "pixel_count": 42605,
+          "mean": 7.7033,
+          "median": 8.1,
+          "minimum": 0.0,
+          "maximum": 10.3
+        },
+        {
+          "depth": "5-15cm",
+          "pixel_count": 42605,
+          "mean": 7.72,
+          "median": 8.1,
+          "minimum": 0.0,
+          "maximum": 10.3
+        },
+        {
+          "depth": "15-30cm",
+          "pixel_count": 42605,
+          "mean": 7.7407,
+          "median": 8.1,
+          "minimum": 0.0,
+          "maximum": 9.8
+        },
+        {
+          "depth": "30-60cm",
+          "pixel_count": 42605,
+          "mean": 7.8447,
+          "median": 8.1,
+          "minimum": 0.0,
+          "maximum": 9.6
+        },
+        {
+          "depth": "60-100cm",
+          "pixel_count": 42605,
+          "mean": 7.8551,
+          "median": 8.1,
+          "minimum": 0.0,
+          "maximum": 9.6
+        },
+        {
+          "depth": "100-200cm",
+          "pixel_count": 42605,
+          "mean": 7.9058,
+          "median": 8.1,
+          "minimum": 0.0,
+          "maximum": 9.3
+        }
+      ]
+    },
+    "clay": {
+      "label": "Clay Content",
+      "unit": "%",
+      "depths": [
+        {
+          "depth": "0-5cm",
+          "pixel_count": 42605,
+          "mean": 18.6563,
+          "median": 19.2,
+          "minimum": 0.0,
+          "maximum": 24.9
+        },
+        {
+          "depth": "5-15cm",
+          "pixel_count": 42605,
+          "mean": 19.8364,
+          "median": 20.4,
+          "minimum": 0.0,
+          "maximum": 26.7
+        },
+        {
+          "depth": "15-30cm",
+          "pixel_count": 42605,
+          "mean": 22.9249,
+          "median": 23.6,
+          "minimum": 0.0,
+          "maximum": 29.5
+        },
+        {
+          "depth": "30-60cm",
+          "pixel_count": 42605,
+          "mean": 28.02,
+          "median": 29.3,
+          "minimum": 0.0,
+          "maximum": 37.7
+        },
+        {
+          "depth": "60-100cm",
+          "pixel_count": 42605,
+          "mean": 27.1912,
+          "median": 28.1,
+          "minimum": 0.0,
+          "maximum": 36.9
+        },
+        {
+          "depth": "100-200cm",
+          "pixel_count": 42605,
+          "mean": 25.5188,
+          "median": 26.0,
+          "minimum": 0.0,
+          "maximum": 37.5
+        }
+      ]
+    },
+    "sand": {
+      "label": "Sand Content",
+      "unit": "%",
+      "depths": [
+        {
+          "depth": "0-5cm",
+          "pixel_count": 42605,
+          "mean": 35.0217,
+          "median": 36.3,
+          "minimum": 0.0,
+          "maximum": 41.9
+        },
+        {
+          "depth": "5-15cm",
+          "pixel_count": 42605,
+          "mean": 34.2712,
+          "median": 35.5,
+          "minimum": 0.0,
+          "maximum": 41.5
+        },
+        {
+          "depth": "15-30cm",
+          "pixel_count": 42605,
+          "mean": 32.309,
+          "median": 33.1,
+          "minimum": 0.0,
+          "maximum": 39.1
+        },
+        {
+          "depth": "30-60cm",
+          "pixel_count": 42605,
+          "mean": 30.8801,
+          "median": 31.8,
+          "minimum": 0.0,
+          "maximum": 38.9
+        },
+        {
+          "depth": "60-100cm",
+          "pixel_count": 42605,
+          "mean": 31.0003,
+          "median": 32.0,
+          "minimum": 0.0,
+          "maximum": 38.2
+        },
+        {
+          "depth": "100-200cm",
+          "pixel_count": 42605,
+          "mean": 32.87,
+          "median": 33.7,
+          "minimum": 0.0,
+          "maximum": 42.5
+        }
+      ]
+    }
+  }
+}

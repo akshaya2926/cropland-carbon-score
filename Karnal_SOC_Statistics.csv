@@ -1,0 +1,2 @@
+District,Depth,Coverage,Valid_Pixels,Zero_Pixels,Min_SOC_g_kg,Max_SOC_g_kg,Mean_SOC_g_kg,Median_SOC_g_kg,Std_SOC_g_kg
+Karnal,0-5 cm,soc_0-5cm_Q0.5,42600,1217,0.0,15.1,6.887694835680751,7.0,1.9330214838716822
