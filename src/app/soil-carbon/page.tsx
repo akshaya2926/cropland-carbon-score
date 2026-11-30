@@ -63,8 +63,30 @@ export default function SoilCarbonPage() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || data.message || "Soil-processing service is unavailable.");
-      if (!data.properties) throw new Error("The soil service returned an unexpected response.");
-      setSoilData(data as SoilGridsData);
+
+      let result = data;
+      if (data.job_id) {
+        let completed = false;
+        for (let attempt = 0; attempt < 90; attempt += 1) {
+          await new Promise((resolve) => setTimeout(resolve, 5000));
+          const statusResponse = await fetch(
+            "/api/soilgrids?jobId=" + encodeURIComponent(data.job_id),
+            { cache: "no-store" }
+          );
+          const statusData = await statusResponse.json();
+          if (!statusResponse.ok) throw new Error(statusData.detail || statusData.message || "Unable to check soil-processing status.");
+          if (statusData.status === "completed") {
+            result = statusData.result;
+            completed = true;
+            break;
+          }
+          if (statusData.status === "failed") throw new Error(statusData.error || "Soil processing failed.");
+        }
+        if (!completed) throw new Error("Soil processing is taking longer than expected. The first request may take several minutes; please refresh and check again.");
+      }
+
+      if (!result.properties) throw new Error("The soil service returned an unexpected response.");
+      setSoilData(result as SoilGridsData);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to load soil data.");
     } finally { setLoading(false); }
