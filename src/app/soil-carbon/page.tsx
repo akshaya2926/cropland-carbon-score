@@ -10,6 +10,7 @@ type SoilGridsData = {
   state: string; district: string; country: string; source: string; quantile: string;
   depth_intervals: string[];
   properties: { soc?: PropertyData; bdod?: PropertyData; phh2o?: PropertyData; clay?: PropertyData; sand?: PropertyData };
+  unavailable_layers?: { property: string; depth: string; reason: string }[];
 };
 
 const propertyConfig = [
@@ -139,7 +140,8 @@ export default function SoilCarbonPage() {
           <div className="flex items-center gap-3"><Database className="text-green-700" size={25} /><div><h2 className="font-semibold text-lg text-[#173D32]">Soil data source</h2><p className="text-sm text-gray-500">ISRIC SoilGrids · Global soil property predictions · Q0.5</p></div></div>
           {loading ? <p className="mt-5 rounded-lg bg-blue-50 p-4 text-sm text-blue-800">Loading SoilGrids data for {selectedArea.district}...</p> :
             error ? <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4"><div className="flex gap-3"><Info className="shrink-0 text-amber-700" size={20} /><div><p className="font-medium text-amber-900">SoilGrids data not available</p><p className="mt-1 text-sm text-amber-800">{error}</p><p className="mt-2 text-xs text-amber-800">The selected boundary is sent to the soil-processing service. Check that the Python service is deployed and configured, then refresh.</p></div></div></div> :
-            <div className="mt-5 rounded-lg border border-blue-200 bg-blue-50 p-4"><div className="flex gap-3"><Info className="shrink-0 text-blue-700" size={20} /><div><p className="font-medium text-blue-900">SoilGrids results loaded</p><p className="mt-1 text-sm text-blue-800">Values are district-level statistics calculated from SoilGrids raster layers. They are model predictions, not field measurements.</p></div></div></div>}
+            <div className="mt-5 rounded-lg border border-blue-200 bg-blue-50 p-4"><div className="flex gap-3"><Info className="shrink-0 text-blue-700" size={20} /><div><p className="font-medium text-blue-900">SoilGrids results loaded</p><p className="mt-1 text-sm text-blue-800">Values are calculated from SoilGrids raster layers clipped to the active monitoring boundary. They are model predictions, not field measurements.</p>
+                {(soilData?.unavailable_layers?.length ?? 0) > 0 && <p className="mt-2 text-sm text-amber-800">{soilData?.unavailable_layers?.length} of 30 property/depth layers could not be retrieved. Missing layers are left blank; no values are estimated or fabricated.</p>}</div></div></div>}
         </section>
 
         <section className="mb-8">
