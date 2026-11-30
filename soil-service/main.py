@@ -5,6 +5,7 @@ import json
 import os
 import tempfile
 import time
+import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
@@ -12,13 +13,14 @@ from typing import Any
 import numpy as np
 import rasterio
 import requests
-from fastapi import FastAPI, HTTPException
+from fastapi import BackgroundTasks, FastAPI, HTTPException
 from rasterio.io import MemoryFile
 from rasterio.mask import mask
 from rasterio.warp import transform_geom
 from shapely.geometry import shape, mapping
 
 app = FastAPI(title="Cropland Carbon Score SoilGrids Service", version="0.1.0")
+JOBS: dict[str, dict[str, Any]] = {}
 
 CACHE_DIR = Path(os.getenv("SOIL_CACHE_DIR", "./soil-cache"))
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -124,8 +126,7 @@ def _stats_for_layer(prop: str, depth: str, geometry: dict[str, Any], bounds: tu
         return prop, depth, None, str(exc)
 
 
-@app.post("/api/soilgrids/analyze")
-def analyze(payload: dict[str, Any]) -> dict[str, Any]:
+def _process_payload(payload: dict[str, Any]) -> dict[str, Any]:
     raw_geometry = payload.get("geometry")
     if not isinstance(raw_geometry, dict):
         raise HTTPException(status_code=400, detail="GeoJSON geometry or FeatureCollection is required.")
@@ -192,3 +193,30 @@ def analyze(payload: dict[str, Any]) -> dict[str, Any]:
         "analysis_boundary": "active GeoJSON boundary",
         "cache": "geometry/property/depth keyed GeoTIFF cache",
     }
+
+
+def _run_job(job_id: str, payload: dict[str, Any]) -> None:
+    JOBS[job_id]["status"] = "processing"
+    try:
+        result = _process_payload(payload)
+        JOBS[job_id] = {"job_id": job_id, "status": "completed", "result": result}
+    except Exception as exc:
+        JOBS[job_id] = {"job_id": job_id, "status": "failed", "error": str(exc)}
+
+
+@app.post("/api/soilgrids/analyze", status_code=202)
+def start_analysis(payload: dict[str, Any], background_tasks: BackgroundTasks) -> dict[str, str]:
+    if not isinstance(payload.get("geometry"), dict):
+        raise HTTPException(status_code=400, detail="A valid GeoJSON geometry is required.")
+    job_id = str(uuid.uuid4())
+    JOBS[job_id] = {"job_id": job_id, "status": "queued"}
+    background_tasks.add_task(_run_job, job_id, payload)
+    return {"job_id": job_id, "status": "queued"}
+
+
+@app.get("/api/soilgrids/jobs/{job_id}")
+def get_job(job_id: str) -> dict[str, Any]:
+    job = JOBS.get(job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail="Soil-processing job was not found or the service restarted.")
+    return job
