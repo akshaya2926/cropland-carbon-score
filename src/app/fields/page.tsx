@@ -264,6 +264,8 @@ export default function FieldsPage() {
         selectedDistrict
       );
 
+      window.dispatchEvent(new Event("soil-area-changed"));
+
       setError(false);
       setMessage(
         `Successfully selected ${name}. You can now register this monitoring area or open satellite monitoring.`
@@ -346,6 +348,8 @@ export default function FieldsPage() {
         selectedDistrict
       );
 
+      window.dispatchEvent(new Event("soil-area-changed"));
+
       setFields(updatedFields);
       setFieldName("");
 
@@ -403,6 +407,7 @@ export default function FieldsPage() {
       );
     }
 
+    window.dispatchEvent(new Event("soil-area-changed"));
     window.location.href = "/satellite";
   }
 

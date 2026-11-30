@@ -391,6 +391,23 @@ export default function MapView() {
   const handleGeometryChange = useCallback(
     (geometry: Geometry | null) => {
       setDrawnGeometry(geometry);
+
+      // Keep the active AOI available to Soil Carbon as the same monitoring area.
+      if (geometry) {
+        sessionStorage.setItem(
+          "uploadedBoundary",
+          JSON.stringify({
+            type: "FeatureCollection",
+            features: [{ type: "Feature", properties: {}, geometry }],
+          })
+        );
+        sessionStorage.setItem("uploadedFieldName", "Custom AOI");
+      } else if (boundary) {
+        sessionStorage.setItem("uploadedBoundary", JSON.stringify(boundary));
+        sessionStorage.setItem("uploadedFieldName", boundaryName);
+      }
+      window.dispatchEvent(new Event("soil-area-changed"));
+
       setAcquisitions([]);
       setSelectedAcquisition(null);
       setSearched(false);
@@ -400,7 +417,7 @@ export default function MapView() {
 
       clearImagery();
     },
-    [clearImagery]
+    [clearImagery, boundary, boundaryName]
   );
 
   // Get selected geometry

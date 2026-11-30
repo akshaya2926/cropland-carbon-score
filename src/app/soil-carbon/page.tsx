@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Sidebar from "../components/Sidebar";
 import { Sprout, FlaskConical, Layers, Droplets, Mountain, Database, Info, MapPin, RefreshCw } from "lucide-react";
 
@@ -10,6 +10,7 @@ type SoilGridsData = {
   state: string; district: string; country: string; source: string; quantile: string;
   depth_intervals: string[];
   properties: { soc?: PropertyData; bdod?: PropertyData; phh2o?: PropertyData; clay?: PropertyData; sand?: PropertyData };
+  unavailable_layers?: { property: string; depth: string; reason: string }[];
 };
 
 const propertyConfig = [
@@ -20,15 +21,18 @@ const propertyConfig = [
   { key: "sand", name: "Sand Content", abbreviation: "SAND", description: "Estimated sand fraction", icon: Droplets },
 ] as const;
 
-function safeFilePart(value: string) {
-  return value.trim().replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "");
-}
-
 function readSelectedArea() {
-  if (typeof window === "undefined") return { state: "Haryana", district: "Karnal" };
+  if (typeof window === "undefined") return { state: "", district: "", fieldName: "", geometry: null as any };
+  let geometry = null;
+  try {
+    const saved = sessionStorage.getItem("uploadedBoundary");
+    if (saved) geometry = JSON.parse(saved);
+  } catch { geometry = null; }
   return {
-    state: sessionStorage.getItem("monitoringState") || "Haryana",
-    district: sessionStorage.getItem("monitoringDistrict") || "Karnal",
+    state: sessionStorage.getItem("monitoringState") || "",
+    district: sessionStorage.getItem("monitoringDistrict") || "",
+    fieldName: sessionStorage.getItem("uploadedFieldName") || "",
+    geometry,
   };
 }
 
@@ -42,30 +46,53 @@ export default function SoilCarbonPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const jsonFile = useMemo(() => {
-    const state = safeFilePart(selectedArea.state).toLowerCase();
-    const district = safeFilePart(selectedArea.district).toLowerCase();
-    return `${state}_${district}_soilgrids_summary.json`;
-  }, [selectedArea]);
-
   const loadSoilData = useCallback(async () => {
     setLoading(true);
     setError("");
     setSoilData(null);
-    try {
-      const response = await fetch(`/data/soilgrids/${jsonFile}`, { cache: "no-store" });
-      if (!response.ok) {
-        throw new Error(`No SoilGrids summary found for ${selectedArea.district}, ${selectedArea.state}. Expected: public/data/soilgrids/${jsonFile}`);
-      }
-      const data = (await response.json()) as SoilGridsData;
-      if (!data.properties || !data.district) throw new Error("The SoilGrids JSON file has an unexpected format.");
-      setSoilData(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to load SoilGrids data.");
-    } finally {
+    if (!selectedArea.geometry) {
+      setError("No active monitoring boundary was found. Open Field Management, select a district or registered field, and click Activate District or Monitor first.");
       setLoading(false);
+      return;
     }
-  }, [jsonFile, selectedArea.district, selectedArea.state]);
+    try {
+      const response = await fetch("/api/soilgrids", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify({ state: selectedArea.state, district: selectedArea.district, fieldName: selectedArea.fieldName, geometry: selectedArea.geometry }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || data.message || "Soil-processing service is unavailable.");
+
+      let result = data;
+      if (data.job_id) {
+        let completed = false;
+        for (let attempt = 0; attempt < 90; attempt += 1) {
+          await new Promise((resolve) => setTimeout(resolve, 5000));
+          const statusResponse = await fetch(
+            "/api/soilgrids?jobId=" + encodeURIComponent(data.job_id),
+            { cache: "no-store" }
+          );
+          const statusData = await statusResponse.json();
+          if (!statusResponse.ok) throw new Error(statusData.detail || statusData.message || "Unable to check soil-processing status.");
+          if (statusData.status === "completed") {
+            result = statusData.result;
+            completed = true;
+            break;
+          }
+          if (statusData.status === "failed") throw new Error(statusData.error || "Soil processing failed.");
+        }
+        if (!completed) throw new Error("Soil processing is taking longer than expected. The first request may take several minutes; please refresh and check again.");
+      }
+
+      if (!result.properties) throw new Error("The soil service returned an unexpected response.");
+      setSoilData(result as SoilGridsData);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to load soil data.");
+    } finally { setLoading(false); }
+  }, [selectedArea]);
+
 
   useEffect(() => { loadSoilData(); }, [loadSoilData]);
 
@@ -92,15 +119,16 @@ export default function SoilCarbonPage() {
         <header className="mb-8">
           <p className="text-sm text-gray-500">Research Platform / Soil Carbon</p>
           <h1 className="text-3xl font-bold text-[#173D32] mt-2">Soil Properties</h1>
-          <p className="text-gray-500 mt-2">Explore SoilGrids soil characteristics across the selected district and six soil depth intervals.</p>
+          <p className="text-gray-500 mt-2">Explore SoilGrids soil characteristics for the active monitoring boundary and six soil depth intervals.</p>
         </header>
 
         <section className="bg-white border border-gray-200 rounded-xl p-6 mb-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2"><MapPin className="text-green-700" size={22} /><h2 className="font-semibold text-lg text-[#173D32]">Study Area</h2></div>
-              <p className="text-2xl font-bold text-[#173D32] mt-3">{selectedArea.district} District</p>
-              <p className="text-sm text-gray-500 mt-1">{selectedArea.state}, India · Entire district</p>
+              <p className="text-2xl font-bold text-[#173D32] mt-3">{selectedArea.fieldName || selectedArea.district || "No active area"}</p>
+              <p className="text-sm text-gray-500 mt-1">{selectedArea.district ? selectedArea.district + ", " + selectedArea.state + ", India" : "Activate an area in Field Management"}</p>
+              <p className="text-xs text-gray-400 mt-1">Analysis boundary: active field / selected AOI</p>
             </div>
             <button type="button" onClick={() => { setSelectedArea(readSelectedArea()); loadSoilData(); }} className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-[#173D32] hover:bg-gray-50">
               <RefreshCw size={16} /> Refresh data
@@ -111,8 +139,9 @@ export default function SoilCarbonPage() {
         <section className="bg-white border border-gray-200 rounded-xl p-6 mb-6">
           <div className="flex items-center gap-3"><Database className="text-green-700" size={25} /><div><h2 className="font-semibold text-lg text-[#173D32]">Soil data source</h2><p className="text-sm text-gray-500">ISRIC SoilGrids · Global soil property predictions · Q0.5</p></div></div>
           {loading ? <p className="mt-5 rounded-lg bg-blue-50 p-4 text-sm text-blue-800">Loading SoilGrids data for {selectedArea.district}...</p> :
-            error ? <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4"><div className="flex gap-3"><Info className="shrink-0 text-amber-700" size={20} /><div><p className="font-medium text-amber-900">SoilGrids data not available</p><p className="mt-1 text-sm text-amber-800">{error}</p><p className="mt-2 text-xs text-amber-800">Run the Python download script for this exact state and district, then refresh this page.</p></div></div></div> :
-            <div className="mt-5 rounded-lg border border-blue-200 bg-blue-50 p-4"><div className="flex gap-3"><Info className="shrink-0 text-blue-700" size={20} /><div><p className="font-medium text-blue-900">SoilGrids results loaded</p><p className="mt-1 text-sm text-blue-800">Values are district-level statistics calculated from SoilGrids raster layers. They are model predictions, not field measurements.</p></div></div></div>}
+            error ? <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4"><div className="flex gap-3"><Info className="shrink-0 text-amber-700" size={20} /><div><p className="font-medium text-amber-900">SoilGrids data not available</p><p className="mt-1 text-sm text-amber-800">{error}</p><p className="mt-2 text-xs text-amber-800">The selected boundary is sent to the soil-processing service. Check that the Python service is deployed and configured, then refresh.</p></div></div></div> :
+            <div className="mt-5 rounded-lg border border-blue-200 bg-blue-50 p-4"><div className="flex gap-3"><Info className="shrink-0 text-blue-700" size={20} /><div><p className="font-medium text-blue-900">SoilGrids results loaded</p><p className="mt-1 text-sm text-blue-800">Values are calculated from SoilGrids raster layers clipped to the active monitoring boundary. They are model predictions, not field measurements.</p>
+                {(soilData?.unavailable_layers?.length ?? 0) > 0 && <p className="mt-2 text-sm text-amber-800">{soilData?.unavailable_layers?.length} of 30 property/depth layers could not be retrieved. Missing layers are left blank; no values are estimated or fabricated.</p>}</div></div></div>}
         </section>
 
         <section className="mb-8">
