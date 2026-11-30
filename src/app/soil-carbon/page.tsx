@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Sidebar from "../components/Sidebar";
 import { Sprout, FlaskConical, Layers, Droplets, Mountain, Database, Info, MapPin, RefreshCw } from "lucide-react";
 
@@ -19,10 +19,6 @@ const propertyConfig = [
   { key: "clay", name: "Clay Content", abbreviation: "CLAY", description: "Estimated clay fraction", icon: Mountain },
   { key: "sand", name: "Sand Content", abbreviation: "SAND", description: "Estimated sand fraction", icon: Droplets },
 ] as const;
-
-function safeFilePart(value: string) {
-  return value.trim().replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "");
-}
 
 function readSelectedArea() {
   if (typeof window === "undefined") return { state: "", district: "", fieldName: "", geometry: null as any };
