@@ -4,11 +4,11 @@ FastAPI + Rasterio service used by Cropland Carbon Score. It receives the active
 
 ## Run locally (Windows PowerShell)
 
-Use a Python environment with Rasterio/GDAL wheels available:
+Use Python 3.12 for this geospatial service (Rasterio/GDAL wheels may not yet be available for Python 3.15):
 
 ```powershell
 cd soil-service
-py -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
@@ -27,4 +27,4 @@ Set the Vercel environment variable `SOIL_PROCESSOR_URL` to the deployed service
 - It caches each downloaded GeoTIFF by geometry hash, property, depth and quantile.
 - WCS requests can fail intermittently; failed layers are returned under `unavailable_layers` and are not replaced with fabricated values.
 - SoilGrids scaling factors are applied before returning units: SOC/clay/sand ÷10, BDOD ÷100, pH ÷10.
-- This is an initial on-demand service. Large AOIs and first-time 30-layer processing may take several minutes; production deployment should use a background job queue and persistent cache volume.
+- The API starts work as a background job and exposes a job-status endpoint. The current job registry is in memory, so run a single service worker and do not restart it while jobs are running. For production, move jobs/status to Redis or a database and use a persistent cache volume.
