@@ -31,3 +31,19 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message }, { status: 502 });
   }
 }
+
+export async function GET(request: NextRequest) {
+  const serviceUrl = process.env.SOIL_PROCESSOR_URL;
+  if (!serviceUrl) return NextResponse.json({ message: "Soil-processing service is not connected." }, { status: 503 });
+  const jobId = request.nextUrl.searchParams.get("jobId");
+  if (!jobId || !/^[0-9a-f-]{36}$/i.test(jobId)) return NextResponse.json({ message: "A valid jobId is required." }, { status: 400 });
+  try {
+    const baseUrl = serviceUrl.replace(/\\/$/, "");
+    const response = await fetch(baseUrl + "/api/soilgrids/jobs/" + jobId, { cache: "no-store", signal: AbortSignal.timeout(10000) });
+    const payload = await response.json().catch(() => ({ message: "Invalid soil-service response." }));
+    return NextResponse.json(payload, { status: response.status });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unable to check soil job status.";
+    return NextResponse.json({ message }, { status: 502 });
+  }
+}
