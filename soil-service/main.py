@@ -14,7 +14,6 @@ import numpy as np
 import rasterio
 import requests
 from fastapi import BackgroundTasks, FastAPI, HTTPException
-from rasterio.io import MemoryFile
 from rasterio.mask import mask
 from rasterio.warp import transform_geom
 from shapely.geometry import shape, mapping
