@@ -69,12 +69,6 @@ def _download_layer(prop: str, depth: str, bounds: tuple[float, float, float, fl
         try:
             response = requests.get(
                 WCS_ENDPOINT,
-                params={"map": f"/map/{prop}.map"},
-                headers={"User-Agent": USER_AGENT},
-                timeout=(20, 180),
-                stream=False,
-            ) if False else requests.get(
-                WCS_ENDPOINT,
                 params=[("map", f"/map/{prop}.map"), *params],
                 headers={"User-Agent": USER_AGENT},
                 timeout=(20, 180),
